@@ -125,11 +125,9 @@ def grb2gray(rgb_pixels):
 def get_hist_data(gray_pixels):
     lst = []
     for gray in range(256):
-        c = 0
-        for p in gray_pixels:
-            if p == gray:
-                c += 1
-        lst.append(c)
+        lst.append(0)
+    for p in gray_pixels:
+        lst[p] += 1
     return lst
 
 
@@ -142,6 +140,13 @@ def calc_ratio(lst_hist, threshold):
 
     bright_pixels = sum(lst_hist[threshold:])
     return bright_pixels / total_pixels
+
+
+def hist_maximum(hist_data):
+    """Return the first gray level with the highest histogram count."""
+    max_bar = max(hist_data)
+    gray_level = hist_data.index(max_bar)
+    return gray_level
 
 
 def show_histogram(hist_data):

@@ -1,7 +1,6 @@
 ################### Image Project #########################
-from PIL import Image
-from matplotlib import pyplot
 from functions.image_functions import *
+import os
 
 # w, h, pixels = load_image('images/pumpkin/test_2.webp')
 # print(pixels[:10])
@@ -48,25 +47,23 @@ from functions.image_functions import *
 #
 #                         Type     >>>     for each Type
 #
-# میوه                    x 10                 x 20 image     سلطانی
+# میوه                    x 10                 x 20 image
 #
-# صنعتی                   x 10                 x 20 image     صغری
+# صنعتی                   x 10                 x 20 image
 #
-# گل                      x 10                 x 20 image     احمدی
+# گل                      x 10                 x 20 image
 #
 # ماهی                    x 10                 x 20 image
 #
-# پرنده                   x 10                 x 20 image     هدایتی
+# پرنده                   x 10                 x 20 image
 #
 # حیوانات وحشی            x 10                 x 20 image
 #
 # قطعات سخت افزار کامپیوتر (hard)
 #
-# پرچم کشور ها            x 200                x 1 or 2      اسعدی
+# پرچم کشور ها            x 200                x 1 or 2
 #
 # -------------------------
-# مانیاد رهما
-# آریان اسمعیل نژاد
 #
 ###########################################################
 # #
@@ -104,3 +101,80 @@ from functions.image_functions import *
 # pumpkin 2  >>  0.00524
 # pumpkin 3  >>  0.07952
 # pumpkin 6  >>  0.02693
+
+################### Fruit Project #########################
+
+def fruit_data(image_file):
+    w, h, pixels = load_image(image_file)
+    no_bg_pixs = remove_bg(pixels)
+
+    # Count 64 groups of colors.
+    colors = []
+    for i in range(64):
+        colors.append(0)
+
+    total = 0
+    for p in no_bg_pixs:
+        r, g, b = p
+        # Skip white, gray, and black areas.
+        if max(p) - min(p) >= 30:
+            red = r // 64
+            green = g // 64
+            blue = b // 64
+            i = red * 16 + green * 4 + blue
+            colors[i] += 1
+            total += 1
+
+    # Use ratios so the photo size does not matter.
+    for i in range(64):
+        colors[i] = colors[i] / total
+
+    return colors
+
+
+def detect_fruit(image_file, examples):
+    data = fruit_data(image_file)
+
+    best_fruit = ""
+    smallest_difference = None
+
+    for example in examples:
+        name, example_data = example
+
+        difference = 0
+        for i in range(len(data)):
+            # Use ** 2 so the number is not negative.
+            difference += (data[i] - example_data[i]) ** 2
+
+        # Keep the fruit with the smallest difference.
+        if smallest_difference == None or difference < smallest_difference:
+            smallest_difference = difference
+            best_fruit = name
+
+    return best_fruit
+
+
+fruits = ["apple", "banana", "orange", "watermelon"]
+
+examples = []
+
+# Read the example photos.
+for fruit in fruits:
+    folder = "images/fruits/" + fruit
+
+    for file in os.listdir(folder):
+        extension = file[-4:].lower()
+        if extension in [".jpg", ".png", "jpeg", "webp"]:
+            image_file = folder + "/" + file
+            data = fruit_data(image_file)
+            examples.append([fruit, data])
+
+test_folder = "images/fruit_tests"
+
+# Check the photos in fruit_tests.
+for file in os.listdir(test_folder):
+    extension = file[-4:].lower()
+    if extension in [".jpg", ".png", "jpeg", "webp"]:
+        image_file = test_folder + "/" + file
+        fruit = detect_fruit(image_file, examples)
+        print(file, ":", fruit)
