@@ -151,7 +151,7 @@ def detect_fruit(image_file, examples):
             smallest_difference = difference
             best_fruit = name
 
-    return best_fruit
+    return best_fruit   
 
 
 fruits = ["apple", "banana", "orange", "watermelon"]
